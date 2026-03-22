@@ -1487,6 +1487,7 @@ const ListingFormPage = () => {
   const [cities, setCities] = useState([]);
   const [images, setImages] = useState([]);
   const [listingId, setListingId] = useState(editId || null);
+  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -1509,6 +1510,22 @@ const ListingFormPage = () => {
       navigate('/login');
       return;
     }
+    
+    // Check if onboarding is complete before allowing to create listing
+    const checkOnboarding = async () => {
+      try {
+        const res = await axios.get(`${API}/user/profile`, { withCredentials: true });
+        if (!res.data.onboarding_complete) {
+          navigate('/onboarding');
+          return;
+        }
+        setCheckingOnboarding(false);
+      } catch (error) {
+        navigate('/login');
+      }
+    };
+    
+    checkOnboarding();
     axios.get(`${API}/cities`).then(res => setCities(res.data)).catch(() => {});
     
     // Fetch existing listing for editing
@@ -1585,7 +1602,7 @@ const ListingFormPage = () => {
 
   if (!currentUser && !authLoading) return null;
   
-  if (fetchingListing) {
+  if (fetchingListing || checkingOnboarding) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[#1A4D2E]" />
@@ -1815,12 +1832,40 @@ const ListingFormPage = () => {
   );
 };
 
-// Dashboard Page
-// Onboarding Modal Component
-const OnboardingModal = ({ isOpen, onComplete }) => {
+// Onboarding Page Component (Full Page - Required for new users)
+const OnboardingPage = () => {
+  const { user, setUser } = useAuth();
+  const navigate = useNavigate();
   const [accountType, setAccountType] = useState('');
   const [storeName, setStoreName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingProfile, setCheckingProfile] = useState(true);
+
+  useEffect(() => {
+    // Check if user needs onboarding
+    const checkOnboarding = async () => {
+      if (!user) {
+        navigate('/login');
+        return;
+      }
+      
+      try {
+        const res = await axios.get(`${API}/user/profile`, { withCredentials: true });
+        // If onboarding already complete, redirect to dashboard
+        if (res.data.onboarding_complete) {
+          navigate('/dashboard');
+          return;
+        }
+      } catch (error) {
+        console.error("Error checking profile:", error);
+        navigate('/login');
+      } finally {
+        setCheckingProfile(false);
+      }
+    };
+    
+    checkOnboarding();
+  }, [user, navigate]);
 
   const handleSubmit = async () => {
     if (!accountType) {
@@ -1843,8 +1888,9 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
         },
         { withCredentials: true }
       );
+      setUser(res.data);
       toast.success("Perfil configurado com sucesso!");
-      onComplete(res.data);
+      navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.detail || "Erro ao configurar perfil");
     } finally {
@@ -1852,45 +1898,61 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
     }
   };
 
-  if (!isOpen) return null;
+  if (checkingProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-12 h-12 animate-spin text-[#1A4D2E]" />
+      </div>
+    );
+  }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-lg" data-testid="onboarding-modal">
+    <div className="min-h-screen bg-gradient-to-b from-[#1A4D2E] to-[#0d2617] flex items-center justify-center py-12 px-4" data-testid="onboarding-page">
+      <SEOHead title="Complete seu Cadastro" />
+      
+      <Card className="w-full max-w-lg shadow-2xl">
         <CardHeader className="text-center pb-2">
-          <div className="w-16 h-16 bg-[#1A4D2E] rounded-xl flex items-center justify-center mx-auto mb-4">
-            <Tractor className="w-10 h-10 text-white" />
+          <div className="w-20 h-20 bg-[#1A4D2E] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <Tractor className="w-12 h-12 text-white" />
           </div>
-          <h2 className="text-2xl font-bold" style={{ fontFamily: 'Outfit' }}>
-            Bem-vindo ao TratorShop!
-          </h2>
-          <p className="text-slate-500">
-            Escolha como você quer anunciar
+          <h1 className="text-3xl font-bold text-[#1A4D2E]" style={{ fontFamily: 'Outfit' }}>
+            Bem-vindo, {user?.name?.split(' ')[0]}!
+          </h1>
+          <p className="text-lg text-slate-500 mt-2">
+            Como deseja anunciar?
           </p>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-4">
           {/* Individual Option */}
           <button
             type="button"
             onClick={() => setAccountType('individual')}
-            className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
+            className={`w-full p-5 rounded-xl border-2 text-left transition-all ${
               accountType === 'individual' 
-                ? 'border-[#1A4D2E] bg-[#1A4D2E]/5' 
-                : 'border-slate-200 hover:border-slate-300'
+                ? 'border-[#1A4D2E] bg-[#1A4D2E]/5 shadow-md' 
+                : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'
             }`}
             data-testid="onboarding-individual"
           >
             <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+              <div className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all ${
                 accountType === 'individual' ? 'bg-[#1A4D2E] text-white' : 'bg-slate-100 text-slate-500'
               }`}>
-                <User className="w-6 h-6" />
+                <User className="w-7 h-7" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-slate-900">Vendedor Individual</h3>
+                <h3 className="font-bold text-lg text-slate-900">Anúncio Único</h3>
                 <p className="text-sm text-slate-500 mt-1">
-                  Para quem quer vender algumas máquinas. Limite de 3 anúncios ativos.
+                  Ideal para quem quer vender algumas máquinas.
                 </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <Badge variant="secondary" className="bg-slate-100 text-slate-600">
+                    Até 3 anúncios
+                  </Badge>
+                  <Badge variant="secondary" className="bg-green-100 text-green-700">
+                    Grátis
+                  </Badge>
+                </div>
               </div>
             </div>
           </button>
@@ -1899,62 +1961,78 @@ const OnboardingModal = ({ isOpen, onComplete }) => {
           <button
             type="button"
             onClick={() => setAccountType('dealer')}
-            className={`w-full p-4 rounded-xl border-2 text-left transition-all ${
+            className={`w-full p-5 rounded-xl border-2 text-left transition-all ${
               accountType === 'dealer' 
-                ? 'border-[#F9C02D] bg-[#F9C02D]/5' 
-                : 'border-slate-200 hover:border-slate-300'
+                ? 'border-[#F9C02D] bg-[#F9C02D]/10 shadow-md' 
+                : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'
             }`}
             data-testid="onboarding-dealer"
           >
             <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+              <div className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all ${
                 accountType === 'dealer' ? 'bg-[#F9C02D] text-[#1A4D2E]' : 'bg-slate-100 text-slate-500'
               }`}>
-                <Store className="w-6 h-6" />
+                <Store className="w-7 h-7" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-slate-900">Lojista / Dealer</h3>
+                <h3 className="font-bold text-lg text-slate-900">Lojista / Revendedor</h3>
                 <p className="text-sm text-slate-500 mt-1">
-                  Para lojas e revendedores. Página própria da loja e até 10 anúncios iniciais.
+                  Para lojas e empresas que vendem regularmente.
                 </p>
-                <Badge className="mt-2 bg-[#F9C02D]/20 text-[#1A4D2E]">
-                  Página exclusiva /loja/sua-loja
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <Badge className="bg-[#F9C02D]/20 text-[#1A4D2E]">
+                    Até 10 anúncios
+                  </Badge>
+                  <Badge className="bg-[#1A4D2E]/10 text-[#1A4D2E]">
+                    Página exclusiva da loja
+                  </Badge>
+                </div>
               </div>
             </div>
           </button>
 
           {/* Store Name Input (for dealers) */}
           {accountType === 'dealer' && (
-            <div className="pt-2">
-              <Label htmlFor="store-name">Nome da sua Loja</Label>
+            <div className="pt-2 animate-in slide-in-from-top-2">
+              <Label htmlFor="store-name" className="text-base font-medium">Nome da sua Loja</Label>
               <Input
                 id="store-name"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="Ex: Tratores do Sul"
-                className="mt-1"
+                className="mt-2 py-6 text-lg"
                 data-testid="onboarding-store-name"
               />
+              <p className="text-xs text-slate-400 mt-1">
+                Sua loja ficará em: tratorshop.com/loja/{storeName ? storeName.toLowerCase().replace(/\s+/g, '-') : 'sua-loja'}
+              </p>
             </div>
           )}
 
           <Button
             onClick={handleSubmit}
             disabled={loading || !accountType}
-            className="w-full bg-[#1A4D2E] hover:bg-[#143d24] py-6 mt-4"
+            className="w-full bg-[#1A4D2E] hover:bg-[#143d24] py-7 text-lg font-bold mt-6"
             data-testid="onboarding-submit"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin mr-2" />
-            ) : null}
-            Começar a Anunciar
+            ) : (
+              <ChevronRight className="w-5 h-5 mr-2" />
+            )}
+            Continuar
           </Button>
+          
+          <p className="text-center text-xs text-slate-400 pt-2">
+            Você pode alterar isso depois nas configurações
+          </p>
         </CardContent>
       </Card>
     </div>
   );
 };
+
+// Dashboard Page
 
 const DashboardPage = () => {
   const { user, setUser } = useAuth();
@@ -1964,7 +2042,6 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [dealerInfo, setDealerInfo] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const currentUser = user || location.state?.user;
 
@@ -1982,9 +2059,10 @@ const DashboardPage = () => {
       const res = await axios.get(`${API}/user/profile`, { withCredentials: true });
       setUserProfile(res.data);
       
-      // Show onboarding if not complete
+      // Redirect to onboarding if not complete
       if (!res.data.onboarding_complete) {
-        setShowOnboarding(true);
+        navigate('/onboarding');
+        return;
       }
       
       // Fetch dealer info if dealer
@@ -2013,15 +2091,6 @@ const DashboardPage = () => {
       setDealerInfo(res.data);
     } catch (error) {
       console.error("Error fetching dealer info:", error);
-    }
-  };
-
-  const handleOnboardingComplete = (updatedUser) => {
-    setShowOnboarding(false);
-    setUserProfile(updatedUser);
-    setUser(updatedUser);
-    if (updatedUser.role === 'dealer') {
-      fetchDealerInfo();
     }
   };
 
@@ -2060,12 +2129,6 @@ const DashboardPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 py-8" data-testid="dashboard-page">
       <SEOHead title="Meus Anúncios" />
-      
-      {/* Onboarding Modal */}
-      <OnboardingModal 
-        isOpen={showOnboarding} 
-        onComplete={handleOnboardingComplete}
-      />
       
       <div className="max-w-6xl mx-auto px-4 md:px-8">
         {/* Dealer Info Card */}
@@ -3994,6 +4057,15 @@ const AppRouter = () => {
   
   if (location.hash?.includes('session_id=')) {
     return <AuthCallback />;
+  }
+
+  // Onboarding route without header/footer (full page experience)
+  if (location.pathname === '/onboarding') {
+    return (
+      <Routes>
+        <Route path="/onboarding" element={<OnboardingPage />} />
+      </Routes>
+    );
   }
 
   // Admin routes without header/footer

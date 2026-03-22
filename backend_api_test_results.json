@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-03-22T06:01:32.098172",
+  "timestamp": "2026-03-22T06:23:03.695635",
   "total_tests": 33,
-  "passed_tests": 28,
-  "failed_tests": 5,
-  "success_rate": 84.84848484848484,
+  "passed_tests": 27,
+  "failed_tests": 6,
+  "success_rate": 81.81818181818183,
   "detailed_results": [
     {
       "test": "GET /api/",
@@ -75,7 +75,9 @@
     },
     {
       "test": "POST /api/auth/register (valid data)",
-      "status": "PASSED"
+      "status": "FAILED",
+      "error": null,
+      "status_code": 400
     },
     {
       "test": "POST /api/auth/register (invalid email)",
