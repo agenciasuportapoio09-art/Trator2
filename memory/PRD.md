@@ -1,144 +1,127 @@
-# TratorShop - Product Requirements Document
+# TratorShop - PRD (Product Requirements Document)
 
-## Project Overview
-**Name:** TratorShop  
-**Type:** Agricultural Machinery Marketplace  
-**Target Region:** Mato Grosso do Sul, Brazil  
-**Last Updated:** 2026-03-21
+## Visão Geral
+Marketplace de máquinas agrícolas focado no Mato Grosso do Sul (MS), Brasil.
 
-## Original Problem Statement
-Create a modern marketplace website called TratorShop - a classified marketplace for agricultural machinery. Connect buyers and sellers of tractors and agricultural equipment in Mato Grosso do Sul, Brazil.
+## Stack Técnica
+- **Frontend:** React 19, TailwindCSS, Shadcn/UI, React Router v7
+- **Backend:** FastAPI (Python), Motor (MongoDB async)
+- **Database:** MongoDB
+- **Storage:** Emergent Object Storage
+- **Auth:** Google OAuth (Emergent) + Email/Password
+
+## Repositório
+- **GitHub:** https://github.com/agenciasuportapoio09-art/Trator2.git
+- **Branch:** main
+
+---
 
 ## User Personas
-1. **Seller (Farmer/Individual):** Lists machinery for sale with photos and specs, receives WhatsApp inquiries
-2. **Dealer (Store):** Professional seller with store profile, multiple listings, branding
-3. **Buyer (Farmer/Entrepreneur):** Searches for specific machinery types in specific cities, contacts sellers directly
-4. **Admin:** Approves/rejects listings, manages featured ads, manages dealers
+
+### 1. Vendedor Individual
+- Limite: 3 anúncios ativos
+- Pode criar conta via Google ou Email/Senha
+- Gerencia anúncios pelo Dashboard
+
+### 2. Dealer/Lojista
+- Limite: 10-20 anúncios (configurável pelo admin)
+- Página de loja pública (`/loja/:slug`)
+- Perfil de loja personalizável
+
+### 3. Administrador
+- Acesso via `/admin-login`
+- Aprovar/Rejeitar anúncios
+- Gerenciar usuários e dealers
+- Configurar limites de anúncios
+
+---
 
 ## Core Requirements (Static)
-- Search by machine type and city
-- Category browsing (Tratores, Implementos, Colheitadeiras, Peças)
-- Listing with images, specs, WhatsApp contact
-- User authentication via Google OAuth
-- Separate Admin authentication with email/password
-- Admin approval workflow before publishing
-- 90-day automatic ad expiration
-- Featured listings system
-- WhatsApp click tracking
-- Mobile-first, SEO optimized
 
-## What's Been Implemented
+### Autenticação
+- [x] Login via Google OAuth
+- [x] Login via Email/Senha
+- [x] Cadastro de novos usuários
+- [x] Sistema de sessões (cookies httpOnly)
+- [x] Logout
 
-### Phase 1: MVP (Complete)
-- ✅ User authentication via Emergent Google OAuth
-- ✅ Admin authentication system (email/password)
-- ✅ Session management with cookies
-- ✅ Listing CRUD operations
-- ✅ Admin approval/rejection workflow
-- ✅ Featured listings toggle
-- ✅ 90-day auto-expiration check
-- ✅ WhatsApp click tracking
-- ✅ Object Storage integration for images
-- ✅ Homepage with hero, search, categories, featured/recent listings
-- ✅ Search page with filters
-- ✅ Listing detail page
-- ✅ User dashboard
-- ✅ Admin panel
+### Anúncios
+- [x] Criar anúncio (com imagens)
+- [x] Workflow: Pending → Approved → Published
+- [x] Editar anúncio próprio
+- [x] Deletar anúncio próprio
+- [x] Expiração automática (90 dias)
+- [x] Sistema de destaque (featured)
 
-### Phase 2: MVP Optimization (Complete)
-- ✅ Image Upload UI
-- ✅ Edit Listing functionality
-- ✅ Leaflet Maps integration
-- ✅ SEO Meta Tags
-- ✅ Mobile responsive design
+### Admin
+- [x] Aprovar/Rejeitar anúncios
+- [x] Gerenciar usuários
+- [x] Promover usuário a Dealer
+- [x] Ajustar limites de anúncios
+- [x] Estatísticas do sistema
 
-### Phase 3: Dealer System V1 (Complete - 2026-03-21)
-- ✅ New user role: DEALER
-- ✅ Dealer profile fields: store_name, store_slug, store_logo, whatsapp, city, description
-- ✅ Dealer listing limits (admin configurable, default: 20)
-- ✅ Public dealer page at /loja/{store-slug}
-- ✅ Admin panel: Dealers tab
-- ✅ Admin: Promote user to dealer
-- ✅ Admin: Set listing limit per dealer
-- ✅ Admin: Activate/deactivate dealer
-- ✅ Admin: Demote dealer to regular user
-- ✅ Dashboard: Dealer info card with stats
-- ✅ Dashboard: Listing limit enforcement
-- ✅ Header: "Minha Loja" link for dealers
+### Upload de Imagens
+- [x] Upload para Emergent Object Storage
+- [x] Múltiplas imagens por anúncio
+- [x] Visualização de imagens
 
-## Tech Stack
-- **Frontend:** React 19, TailwindCSS, Shadcn/UI, React Router v7, React-Leaflet
-- **Backend:** FastAPI, Motor (MongoDB async)
-- **Database:** MongoDB
-- **Auth:** Emergent Google OAuth (users) + Email/Password (admins)
-- **Storage:** Emergent Object Storage
+---
 
-## Admin Credentials
-- Email: admin@tratorshop.com
-- Password: Admin@123 (must change on first login)
+## O Que Foi Implementado
 
-## API Endpoints
+### 2026-03-22 - Sessão 1
+- [x] Clonado repositório do GitHub
+- [x] Configurado ambiente (.env files)
+- [x] Configurado EMERGENT_LLM_KEY para uploads
+- [x] Testado upload de imagens - FUNCIONANDO
 
-### Public
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /api/ | API info |
-| GET | /api/categories | List categories |
-| GET | /api/cities | MS cities list |
-| GET | /api/stats | Marketplace stats |
-| GET | /api/listings | List approved listings |
-| GET | /api/dealers/{slug} | Get dealer public profile |
-| GET | /api/dealers/{slug}/listings | Get dealer's listings |
+### 2026-03-22 - Sessão 2 (Correções de UX)
+- [x] **Botão "ENTRAR" corrigido:** Agora redireciona para `/login` (não direto para Google)
+- [x] **Link Admin no Footer:** Adicionado "Área Administrativa" no footer
+- [x] **Menu Mobile:** Adicionado botão "Entrar / Cadastrar" no menu mobile
+- [x] Todos os testes passaram (100% frontend)
 
-### Authenticated (User)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /api/listings | Create listing |
-| PUT | /api/listings/{id} | Update listing |
-| DELETE | /api/listings/{id} | Delete listing |
-| GET | /api/my-listings | User's listings |
-| GET | /api/dealer/profile | Dealer's own profile |
-| PUT | /api/dealer/profile | Update dealer profile |
-| POST | /api/dealer/logo | Upload dealer logo |
-
-### Admin Only
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /api/admin/listings | All listings |
-| POST | /api/admin/listings/{id}/approve | Approve listing |
-| POST | /api/admin/listings/{id}/reject | Reject listing |
-| GET | /api/admin/dealers | List all dealers |
-| POST | /api/admin/dealers/promote | Promote user to dealer |
-| PUT | /api/admin/dealers/{id}/limit | Set dealer limit |
-| POST | /api/admin/dealers/{id}/toggle-active | Toggle dealer status |
-| DELETE | /api/admin/dealers/{id} | Demote dealer |
+---
 
 ## Prioritized Backlog
 
-### P0 (Critical - Next Sprint)
-- [ ] Dealer profile editing page
-- [ ] Dealer logo upload in dashboard
-- [ ] Email notifications for approval/rejection
+### P0 - Crítico (Bloqueadores)
+- Nenhum no momento
 
-### P1 (High Priority)
-- [ ] List all stores page (/lojas)
-- [ ] Sitemap.xml generation
-- [ ] Image compression/optimization
-- [ ] Dealer plans (Basic/Premium)
+### P1 - Alta Prioridade
+- [ ] Onboarding: Mostrar modal de seleção de tipo de conta APÓS cadastro
+- [ ] Email: Notificações para aprovação/rejeição de anúncios
 
-### P2 (Medium Priority)
-- [ ] User profile page
-- [ ] Favorite/save listings
-- [ ] Advanced filters (price range, year, hours)
-- [ ] Share listing on social media
+### P2 - Média Prioridade
+- [ ] Dashboard Admin: Gráficos e métricas avançadas
+- [ ] Busca avançada: Filtros por ano, horas de uso
+- [ ] Sistema de favoritos para usuários
 
-### P3 (Low Priority)
-- [ ] Seller ratings/reviews
-- [ ] SMS notifications (Twilio)
-- [ ] Analytics dashboard for sellers
+### P3 - Baixa Prioridade
+- [ ] App mobile (React Native)
+- [ ] Integração com WhatsApp Business API
+- [ ] Sistema de avaliações
 
-## Next Actions
-1. Implement dealer profile editing in dashboard
-2. Add dealer logo upload functionality
-3. Create /lojas page listing all dealers
-4. Implement email notifications for listing status
+---
+
+## Credenciais de Teste
+
+### Usuário Teste
+- Email: test@example.com
+- Senha: test123456
+
+### Admin
+- Email: admin@tratorshop.com
+- Senha: Admin@123 (deve ser alterada no primeiro acesso)
+
+---
+
+## Próximas Tarefas
+
+1. Garantir que modal de onboarding apareça após registro de novo usuário
+2. Implementar notificações por email
+3. Melhorar dashboard com métricas
+
+---
+
+*Última atualização: 2026-03-22*
