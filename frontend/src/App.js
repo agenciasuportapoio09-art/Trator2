@@ -330,7 +330,7 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button variant="outline" onClick={login} className="border-[#1A4D2E] text-[#1A4D2E]" data-testid="login-button">
+              <Button variant="outline" onClick={() => navigate('/login')} className="border-[#1A4D2E] text-[#1A4D2E]" data-testid="login-button">
                 Entrar
               </Button>
             )}
@@ -362,7 +362,7 @@ const Header = () => {
               <Link to="/buscar?category=pecas" className="px-3 py-2 text-slate-600 hover:bg-slate-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 Peças
               </Link>
-              <div className="pt-2 mt-2 border-t border-slate-100">
+              <div className="pt-2 mt-2 border-t border-slate-100 space-y-2">
                 <Button 
                   onClick={() => { navigate(user ? '/anunciar' : '/login'); setMobileMenuOpen(false); }}
                   className="w-full bg-[#F9C02D] hover:bg-[#f5b00b] text-[#1A4D2E] font-bold"
@@ -370,6 +370,17 @@ const Header = () => {
                   <Plus className="w-4 h-4 mr-2" />
                   Anunciar Máquina
                 </Button>
+                {!user && (
+                  <Button 
+                    variant="outline"
+                    onClick={() => { navigate('/login'); setMobileMenuOpen(false); }}
+                    className="w-full border-[#1A4D2E] text-[#1A4D2E]"
+                    data-testid="mobile-login-button"
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    Entrar / Cadastrar
+                  </Button>
+                )}
               </div>
             </nav>
           </div>
@@ -423,6 +434,12 @@ const Footer = () => (
             Dúvidas ou sugestões?<br />
             contato@tratorshop.com.br
           </p>
+          <div className="mt-4 pt-4 border-t border-white/10">
+            <Link to="/admin-login" className="text-white/50 hover:text-white text-xs flex items-center gap-1" data-testid="footer-admin-link">
+              <Shield className="w-3 h-3" />
+              Área Administrativa
+            </Link>
+          </div>
         </div>
       </div>
       

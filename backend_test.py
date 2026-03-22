@@ -11,7 +11,7 @@ from datetime import datetime
 from time import sleep
 
 class TratorShopAPITester:
-    def __init__(self, base_url="https://shop-admin-panel-10.preview.emergentagent.com"):
+    def __init__(self, base_url="https://0605c11c-4624-473a-bcf6-40c676c7e54c.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.session_token = None
